@@ -1,121 +1,146 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>قوافي - فصاحة الحرف وعمق المعنى</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Tajawal', 'sans-serif'],
-              serif: ['Amiri', 'serif'],
-            },
-            colors: {
-              primary: {
-                50: 'rgb(var(--color-primary-50) / <alpha-value>)',
-                100: 'rgb(var(--color-primary-100) / <alpha-value>)',
-                500: 'rgb(var(--color-primary-500) / <alpha-value>)',
-                600: 'rgb(var(--color-primary-600) / <alpha-value>)',
-                700: 'rgb(var(--color-primary-700) / <alpha-value>)',
-                900: 'rgb(var(--color-primary-900) / <alpha-value>)',
-              }
-            },
-            animation: {
-              'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
-              'pulse-soft': 'pulseSoft 3s infinite',
-              'shine': 'shine 1.5s ease-out infinite',
-            },
-            keyframes: {
-              fadeInUp: {
-                '0%': { opacity: '0', transform: 'translateY(20px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              pulseSoft: {
-                '0%, 100%': { opacity: '1' },
-                '50%': { opacity: '0.8' },
-              },
-              shine: {
-                '0%': { left: '-100%' },
-                '100%': { left: '100%' },
-              }
-            }
-          }
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق قوافي</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212; /* خلفية داكنة مريحة للعن */
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #333;
+        }
+        h1 { margin-bottom: 20px; color: #bb86fc; }
+        label { display: block; margin-top: 15px; margin-bottom: 5px; font-size: 1.1em; }
+        input, textarea {
+            width: 90%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            background-color: #2c2c2c;
+            color: #fff;
+            font-size: 1em;
+        }
+        button {
+            background-color: #bb86fc;
+            color: #000;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        button:disabled { background-color: #555; color: #888; }
+        #output {
+            margin-top: 30px;
+            white-space: pre-wrap; /* عشان الأبيات تجي تحت بعض */
+            font-size: 1.3em;
+            line-height: 1.6;
+            background: #252525;
+            padding: 15px;
+            border-radius: 10px;
+            display: none; /* مخفي لين تطلع النتيجة */
+        }
+    </style>
+    
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
         }
       }
     </script>
-    <style>
-      :root {
-        --color-primary-50: 238 242 255;
-        --color-primary-100: 224 231 255;
-        --color-primary-500: 99 102 241;
-        --color-primary-600: 79 70 229;
-        --color-primary-700: 67 56 202;
-        --color-primary-900: 49 46 129;
-      }
-      body {
-        font-family: 'Tajawal', sans-serif;
-        margin: 0;
-        padding: 0;
-        overflow-x: hidden;
-      }
-      .poem-text {
-        font-family: 'Amiri', serif;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.05);
-      }
-      .arabesque-bg {
-        background-image: url('https://www.transparenttextures.com/patterns/arabesque.png');
-      }
-      .custom-scrollbar::-webkit-scrollbar {
-        width: 6px;
-      }
-      .custom-scrollbar::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 10px;
-      }
-      .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #334155;
-      }
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-      :focus-visible {
-        outline: 3px solid rgb(var(--color-primary-500));
-        outline-offset: 4px;
-        border-radius: 4px;
-      }
-    </style>
-    <script type="importmap">
-    {
-      "imports": {
-        "react": "https://esm.sh/react@18.2.0",
-        "react/": "https://esm.sh/react@18.2.0/",
-        "react-dom": "https://esm.sh/react-dom@18.2.0",
-        "react-dom/": "https://esm.sh/react-dom@18.2.0/",
-        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
-        "lucide-react": "https://esm.sh/lucide-react@0.344.0?deps=react@18.2.0",
-        "@google/genai": "https://esm.sh/@google/genai@0.12.0"
-      }
-    }
+</head>
+<body>
+
+    <div class="container">
+        <h1>تطبيق قوافي ✍️</h1>
+
+        <label for="apiKey">ضع مفتاح API هنا:</label>
+        <input type="password" id="apiKey" placeholder="ألصق المفتاح الطويل هنا">
+
+        <label for="topic">اكتب موضوع القصيدة:</label>
+        <input type="text" id="topic" placeholder="مثال: الصداقة، القهوة، مكة...">
+
+        <button id="generateBtn">✨ اكتب القصيدة</button>
+        
+        <div id="status" style="display:none; margin-top:10px; color:#ffd700;">جاري كتابة الأبيات...</div>
+        <div id="output" aria-live="polite"></div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "@google/generative-ai";
+
+        // استرجاع المفتاح إذا كان محفوظ من قبل
+        const savedKey = localStorage.getItem("myGeminiKey");
+        if(savedKey) document.getElementById("apiKey").value = savedKey;
+
+        document.getElementById("generateBtn").addEventListener("click", async () => {
+            const apiKey = document.getElementById("apiKey").value;
+            const topic = document.getElementById("topic").value;
+            const outputDiv = document.getElementById("output");
+            const statusDiv = document.getElementById("status");
+            const btn = document.getElementById("generateBtn");
+
+            if (!apiKey) {
+                alert("يا غالي، لازم تحط مفتاح API في الخانة الأولى.");
+                return;
+            }
+            if (!topic) {
+                alert("اكتب موضوع عشان أقدر أكتب لك قصيدة.");
+                return;
+            }
+
+            // حفظ المفتاح في الجهاز عشان ما تكرره كل مرة
+            localStorage.setItem("myGeminiKey", apiKey);
+
+            // تجهيز الشاشة
+            btn.disabled = true;
+            statusDiv.style.display = "block";
+            outputDiv.style.display = "none";
+            outputDiv.textContent = "";
+
+            try {
+                // الاتصال بـ Google AI Studio
+                const genAI = new GoogleGenerativeAI(apiKey);
+                const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+                const prompt = `اكتب قصيدة قصيرة جداً وموزونة (3 أبيات فقط) عن موضوع: ${topic}. شكل أواخر الكلمات.`;
+
+                const result = await model.generateContent(prompt);
+                const response = await result.response;
+                const text = response.text();
+
+                // عرض النتيجة
+                outputDiv.style.display = "block";
+                outputDiv.textContent = text;
+                
+                // تنبيه قارئ الشاشة
+                outputDiv.focus();
+
+            } catch (error) {
+                outputDiv.style.display = "block";
+                outputDiv.textContent = "صار خطأ: تأكد إن مفتاح API صحيح وإن النت شغال.";
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                statusDiv.style.display = "none";
+            }
+        });
     </script>
-  </head>
-  <body class="bg-[#fcfcfc] text-slate-900 dark:bg-[#0a0f18] dark:text-slate-50 transition-colors duration-500 selection:bg-primary-500 selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="index.tsx"></script>
-  </body>
+</body>
 </html>
